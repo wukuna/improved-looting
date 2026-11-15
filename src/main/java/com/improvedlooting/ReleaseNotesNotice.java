@@ -18,11 +18,11 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-    static final String RELEASE = "2026-11-13-clean-contours";
+    static final String RELEASE = "2026-11-14-anchor-guide";
     static final String SEEN_KEY = "releaseNotesShown";
     private static final String[] UPDATES = {
-        "New coin-stack sidebar icon with clean contours and gold accents.",
-        "Now compatible with Loot Filter\u2019s icons if you choose to use them!",
+        "Notification overlays can join Interface Layout's built-in anchors when that feature is available.",
+        "The guide now explains anchor placement, special-drop sound priority and saved custom sound files."
     };
 
     @Inject private Client client;
