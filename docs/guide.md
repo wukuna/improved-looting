@@ -1,5 +1,7 @@
 # Improved Looting
 
+For the current controls, restart behavior and optional Interface Layout anchor support, start with the [README](../README.md).
+
 Make ground loot easier to scan with compact cards or classic labels, seven editable GE or High Alchemy value tiers, loot beams and custom sounds. Give untradeables, clues, collection-log unlocks and pets their own alerts, and browse nearby drops from the side panel.
 
 **Beta:** display and rule tools are still being refined. [Report an issue or suggest an improvement](https://github.com/wukuna/improved-looting/issues).
