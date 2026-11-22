@@ -28,10 +28,11 @@ final class MenuIconPublisher
     @Subscribe public void onPluginMessage(PluginMessage event)
     {
         if(!"improved-looting".equals(event.getNamespace())||!client.isClientThread())return;
-        if("provider-status-v1".equals(event.getName())){event.getData().put("enabled",config.shareMenuIcons() && icons.filters.snapshot()!=null);return;}
+        boolean iconsOnly = Boolean.TRUE.equals(event.getData().get("iconsOnly"));
+        if("provider-status-v1".equals(event.getName())){event.getData().put("enabled",(iconsOnly || config.shareMenuIcons()) && icons.filters.snapshot()!=null);return;}
         if(!"resolved-display-request-v1".equals(event.getName()))return;
         Map<String,Object> data=event.getData();data.put("status","unavailable");
-        if(!config.shareMenuIcons()||icons.filters.snapshot()==null)return;
+        if((!iconsOnly && !config.shareMenuIcons())||icons.filters.snapshot()==null)return;
         for(String key:Arrays.asList("worldViewId","x","y","z","itemId"))if(!(data.get(key) instanceof Integer))return;
         WorldView view=client.getWorldView((Integer)data.get("worldViewId"));if(view==null||view.getScene()==null)return;
         int x=(Integer)data.get("x")-view.getBaseX(),y=(Integer)data.get("y")-view.getBaseY(),z=(Integer)data.get("z"),id=(Integer)data.get("itemId");
@@ -40,13 +41,13 @@ final class MenuIconPublisher
         DisplayConfig chosen=null;
         for(TileItem item:tile.getGroundItems())if(item.getId()==id){DisplayConfig next=loot.resolved(tile,item);if(next==null)return;if(chosen!=null&&!equivalent(chosen,next)){data.put("status","ambiguous");return;}chosen=next;}
         if(chosen==null)return;
-        Map<String,Object> display=new HashMap<>();display.put("hidden",chosen.isHidden());display.put("hideOverlay",chosen.isHideOverlay());display.put("menuSort",chosen.getMenuSort());display.put("menuTextColor",chosen.getMenuTextColor());
-        if(config.prioritizeLoot())display.put("menuSort",loot.menuRank(tile,id,chosen.getMenuSort()));
-        if(!chosen.isHideOverlay())display.put("icon",descriptor(chosen,id));
+        Map<String,Object> display=new HashMap<>();display.put("hidden",chosen.isHidden());display.put("hideOverlay",chosen.isHideOverlay());display.put("menuSort",iconsOnly ? 0 : chosen.getMenuSort());display.put("menuTextColor",iconsOnly ? null : chosen.getMenuTextColor());
+        if(!iconsOnly && config.prioritizeLoot())display.put("menuSort",loot.menuRank(tile,id,chosen.getMenuSort()));
+        if(!chosen.isHideOverlay())display.put("icon",descriptor(chosen,id,iconsOnly));
         data.put("display",Collections.unmodifiableMap(display));data.put("status","ok");
     }
     static boolean equivalent(DisplayConfig a,DisplayConfig b){return a.isHidden()==b.isHidden()&&a.isHideOverlay()==b.isHideOverlay()&&a.getMenuSort()==b.getMenuSort()&&Objects.equals(a.getMenuTextColor(),b.getMenuTextColor())&&Objects.equals(a.getIcon(),b.getIcon());}
-    private Map<String,Object> descriptor(DisplayConfig display,int id)
+    private Map<String,Object> descriptor(DisplayConfig display,int id,boolean iconsOnly)
     {
         ItemIcons.Assignment assignment=icons.find(id);BufferedImageProvider icon=display.getIcon();if(assignment==null&&icon==null)return null;
         Map<String,Object> out=new HashMap<>();boolean current=assignment!=null?assignment.kind==ItemIcons.Kind.CURRENT_ITEM||assignment.kind==ItemIcons.Kind.ITEM&&assignment.iconId==id:icon instanceof BufferedImageProvider.CurrentItem||icon instanceof BufferedImageProvider.Item&&((BufferedImageProvider.Item)icon).getItemId()==id;
@@ -55,7 +56,7 @@ final class MenuIconPublisher
         long token=generation;FilterIcons.Prepared filter=icons.filters.snapshot();
         out.put("getImage",(Supplier<CompletableFuture<BufferedImage>>)()->{
             CompletableFuture<BufferedImage> future=new CompletableFuture<>();thread.invokeLater(()->{
-                if(token!=generation||!config.shareMenuIcons()||pending.size()>=128){future.complete(null);return;}pending.add(future);
+                if(token!=generation||(!iconsOnly && !config.shareMenuIcons())||pending.size()>=128){future.complete(null);return;}pending.add(future);
                 try{
                     if(assignment!=null){if(assignment.kind==ItemIcons.Kind.SPRITE)icons.sprites.getSpriteAsync(assignment.iconId,assignment.spriteIndex,image->complete(future,image,token));else completeWhenReady(future,icons.image(assignment,id),token);}
                     else if(icon instanceof BufferedImageProvider.File)complete(future,filter.images.get(((BufferedImageProvider.File)icon).getFilename()),token);

@@ -93,7 +93,7 @@ final class ImprovedLootingPanel extends PluginPanel
         number(tiers,"Sound volume (%)","alertVolume",config::alertVolume,0,100);
         number(tiers,"Sound cooldown (s)","soundCooldown",config::soundCooldown,0,60);
         section(rules,"Menu integration");
-        hint(toggle(rules,"Connect menu icons","shareMenuIcons",config::shareMenuIcons),"Share rule icons, visibility and colors with compatible Improved Right-Clicks. Alt-click hiding and minimum value stay local to ground labels.");
+        hint(toggle(rules,"Connect menu icons","shareMenuIcons",config::shareMenuIcons),"Share resolved menu settings with compatible plugins. In Improved Right-Clicks, choose Custom icon provider for icons independently of this switch. Alt-click hiding and minimum value stay local to ground labels.");
         refreshers.add(()->{
             boolean cards=config.groundStyle()==ImprovedLootingConfig.GroundStyle.CARDS;
             enableControls(cardStyle,cards);enableControls(labelStyle,!cards);

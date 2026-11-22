@@ -81,7 +81,7 @@ Full exports include supported sound/image assets, tiers, rules, overrides and s
 
 Hold **Alt** to reveal hidden labels. Alt-click toggles an item’s saved label visibility without picking it up. Ordinary clicks keep their normal game behavior. Ownership filtering also applies to sounds and alerts.
 
-**Connect menu icons** supplies resolved icons and presentation to a compatible Improved Right-Clicks version. The separate Loot Filters provider integration remains dependent on its own upstream update.
+In Improved Right-Clicks, select **Presentation → Custom icon provider → Improved Looting** to use this plugin's configured custom artwork. That selection works independently of **Connect menu icons**, which retains legacy sharing and optional menu presentation. No settings are changed in either plugin by selecting an icon provider.
 
 Unknown expiry and source information stays unknown. Monster-source filtering does not infer a source from the nearest monster. See the [full guide](docs/guide.md) for grouping, display limits, rule syntax, clue options, priorities and menu behavior.
 

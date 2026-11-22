@@ -73,7 +73,9 @@ Another active Ground Items / Loot Filters display now produces a visible overla
 
 Only ordinary Take rows on the same tile and world view are reordered. Other actions, callbacks, submenus and existing deprioritized groups keep their positions. The highest-priority ordinary Take entry also becomes the default Take action before a click. Selected-item/spell targeting menus are left intact. No scene items are changed and no actions are invoked automatically; each click still performs one normal action.
 
-**Connect menu icons** supplies resolved visibility, menu priority, color and independent images to a compatible Improved Right-Clicks version. Its existing icon and menu-compatibility switches control consumption. The priority above is shared with that plugin when enabled; otherwise the filter's menu sort value is retained. Native / Custom / Both and colors keep their independent controls. Turning the connection off allows its existing Loot Filters provider to be used. Neither plugin changes the other's settings.
+In Improved Right-Clicks, select **Custom icon provider → Improved Looting** and use **Custom** or **Both** icons. This requests configured artwork without needing **Connect menu icons**. Selecting Loot Filters instead does not require turning this plugin's connection off. The new selector defaults Off and does not enable menu ordering or colours.
+
+**Connect menu icons** retains sharing for older consumers and optional menu presentation. When Right-Clicks' **Use loot display in menu** is also enabled, the priority above is shared; otherwise the filter's menu sort value is retained. Menu colours require their separate opt-in. Neither plugin changes the other's settings.
 
 ## Bounds and limitations
 
