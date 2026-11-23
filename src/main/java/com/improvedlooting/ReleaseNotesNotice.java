@@ -18,60 +18,77 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-    static final String RELEASE = "2026-11-02-tier-sound-save";
-    static final String SEEN_KEY = "releaseNotesShown";
-    private static final String[] UPDATES = {
-        "Prioritize visible loot above hidden items in labels and Take menus.",
-        "Fix saving multiple custom tier sounds without false profile-change warnings.",
-        "Keep setup imports and applying reviewed settings working through background profile refreshes.",
-        "Show release changes together in one compact update notice."
-    };
+	static final String RELEASE = "2026-11-23-sidebar-and-previews";
+	static final String SEEN_KEY = "releaseNotesShown";
+	private static final String[] UPDATES = {
+			"Find controls under Labels, Tiers, Sounds, Rules and Tools.",
+			"Choose High Alchemy or GE beside Prices under Labels > Label details.",
+			"Native cards can follow RuneLite overlay backgrounds; custom colors and rules are preserved." };
 
-    @Inject private Client client;
-    @Inject private ClientThread clientThread;
-    @Inject private ConfigManager configManager;
-    @Inject private ChatMessageManager chat;
-    private volatile boolean running;
-    private volatile int generation;
+	@Inject
+	private Client client;
+	@Inject
+	private ClientThread clientThread;
+	@Inject
+	private ConfigManager configManager;
+	@Inject
+	private ChatMessageManager chat;
+	private volatile boolean running;
+	private volatile int generation;
 
-    void start() { running = true; generation++; schedule(); }
-    void stop() { running = false; generation++; }
+	void start()
+	{
+		running = true;
+		generation++;
+		schedule();
+	}
 
-    private void schedule()
-    {
-        final int scheduledGeneration = generation;
-        clientThread.invokeLater(() -> {
-            if (running && generation == scheduledGeneration) showIfNeeded();
-        });
-    }
+	void stop()
+	{
+		running = false;
+		generation++;
+	}
 
-    private void showIfNeeded()
-    {
-        if (client.getGameState() != GameState.LOGGED_IN
-            || RELEASE.equals(configManager.getConfiguration(ImprovedLootingConfig.GROUP, SEEN_KEY)))
-            return;
-        send("Updates:<br>* " + String.join("<br>* ", UPDATES));
-        configManager.setConfiguration(ImprovedLootingConfig.GROUP, SEEN_KEY, RELEASE);
-    }
+	private void schedule()
+	{
+		final int scheduledGeneration = generation;
+		clientThread.invokeLater(() ->
+		{
+			if (running && generation == scheduledGeneration)
+				showIfNeeded();
+		});
+	}
 
-    private void send(String text)
-    {
-        String message = new ChatMessageBuilder().append(ChatColorType.NORMAL).append("[")
-            .append(ChatColorType.HIGHLIGHT).append("Improved Looting")
-            .append(ChatColorType.NORMAL).append("] ").build() + text;
-        chat.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE)
-            .runeLiteFormattedMessage(message).build());
-    }
+	private void showIfNeeded()
+	{
+		if (client.getGameState() != GameState.LOGGED_IN
+				|| RELEASE.equals(configManager.getConfiguration(ImprovedLootingConfig.GROUP, SEEN_KEY)))
+			return;
+		send("Updates:<br>* " + String.join("<br>* ", UPDATES));
+		configManager.setConfiguration(ImprovedLootingConfig.GROUP, SEEN_KEY, RELEASE);
+	}
 
-    @Subscribe public void onGameStateChanged(GameStateChanged event)
-    {
-        if (running && event.getGameState() == GameState.LOGGED_IN) schedule();
-    }
+	private void send(String text)
+	{
+		String message = new ChatMessageBuilder().append(ChatColorType.NORMAL).append("[")
+				.append(ChatColorType.HIGHLIGHT).append("Improved Looting").append(ChatColorType.NORMAL).append("] ")
+				.build() + text;
+		chat.queue(QueuedMessage.builder().type(ChatMessageType.CONSOLE).runeLiteFormattedMessage(message).build());
+	}
 
-    @Subscribe public void onProfileChanged(ProfileChanged event)
-    {
+	@Subscribe
+	public void onGameStateChanged(GameStateChanged event)
+	{
+		if (running && event.getGameState() == GameState.LOGGED_IN)
+			schedule();
+	}
 
-        generation++;
-        if (running) schedule();
-    }
+	@Subscribe
+	public void onProfileChanged(ProfileChanged event)
+	{
+
+		generation++;
+		if (running)
+			schedule();
+	}
 }

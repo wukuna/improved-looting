@@ -10,6 +10,10 @@ Open the chest side panel for three simple tabs: **Loot**, **Rules** and **Tools
 
 **More plugins:** [Banking, Looting, Right-Clicks, Interface Layout and Chat](https://github.com/wukuna#runelite-plugins).
 
+## Side panel
+
+Use **Labels, Tiers, Sounds, Rules and Tools** for focused controls. **Labels → Label details → Price source** selects **Grand Exchange** or **High Alchemy**, beside **Prices**. The source applies to displayed values, built-in tiers, value limits and ordering. Tier editing is under **Tiers**, sound and notification switches under **Sounds**, and menu integration under **Rules**. Native cards follow RuneLite's overlay background unless a custom background is selected.
+
 ## What is included
 
 - **Rules:** visual item search and icon palette; optional minimum stack value, color, value/timer, beam, tile highlight, notification and custom sound. Advanced RS2F scripts remain editable without conversion. Earlier terminating matches win; continuing apply blocks merge settings.
@@ -31,7 +35,7 @@ Open the chest side panel for three simple tabs: **Loot**, **Rules** and **Tools
 
 ## Value tiers and special-drop sounds
 
-Choose **Loot → Drop tiers & sounds → Price source** to use Grand Exchange or High Alchemy for built-in tier colors, beams and sounds, displayed values, value limits and loot ordering. GE remains the default. Coins and platinum tokens retain their face value. Explicit GE/HA conditions in imported filters keep their meaning.
+Choose **Labels → Label details → Price source** to use Grand Exchange or High Alchemy for built-in tier colors, beams and sounds, displayed values, value limits and loot ordering. GE remains the default. Coins and platinum tokens retain their face value. Explicit GE/HA conditions in imported filters keep their meaning.
 
 For an Ironman-focused setup, select **High Alchemy** here before editing tiers. This changes the built-in valuation used by the display; a filter written with an explicit `gevalue` or `havalue` condition still uses that named value.
 
@@ -65,7 +69,7 @@ Custom tier sounds are copied into Improved Looting's storage on this computer w
 
 ## Getting started
 
-Enable **Improved Looting** and open its chest side panel. Choose **Loot**, enable **Show ground labels** and select **CARDS**. Cards are the default style; existing ground-display on/off settings are retained. **Text timer** and **Fade picture as loot expires** are independent controls. Select your GE or HA **Price source** under **Loot → Drop tiers & sounds**. Choose Loot, Rules or Tools using the tabs and expand the section you need; style-specific controls disable when inapplicable.
+Enable **Improved Looting** and open its chest side panel. Choose **Loot**, enable **Show ground labels** and select **CARDS**. Cards are the default style; existing ground-display on/off settings are retained. **Text timer** and **Fade picture as loot expires** are independent controls. Select your GE or HA **Price source** under **Tiers → Values and tiers**. Choose Loot, Rules or Tools using the tabs and expand the section you need; style-specific controls disable when inapplicable.
 
 Another active Ground Items / Loot Filters display now produces a visible overlap warning instead of silently suppressing our cards. Turn off the other display if you see duplicate labels. No other plugin's settings are changed. The nearby browser can still operate with our display off. Sounds, notifications, despawn warnings and price effects retain their saved switches and start disabled for new profiles.
 

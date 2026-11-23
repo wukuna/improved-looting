@@ -8,15 +8,18 @@ import lombok.ToString;
 
 @EqualsAndHashCode(callSuper = false)
 @ToString
-public class ItemNotedCondition extends LeafCondition {
-    private final boolean target;
+public class ItemNotedCondition extends LeafCondition
+{
+	private final boolean target;
 
-    public ItemNotedCondition(boolean target) {
-        this.target = target;
-    }
+	public ItemNotedCondition(boolean target)
+	{
+		this.target = target;
+	}
 
-    @Override
-    public boolean test(FilterContext plugin, ItemFacts item) {
-        return item.isNoted() == target;
-    }
+	@Override
+	public boolean test(FilterContext plugin, ItemFacts item)
+	{
+		return item.isNoted() == target;
+	}
 }

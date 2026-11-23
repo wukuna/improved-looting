@@ -1,9 +1,33 @@
 package com.improvedlooting.rs2f.model;
+
 import lombok.Value;
 
-public abstract class BufferedImageProvider {
- @lombok.EqualsAndHashCode(callSuper=false) @Value public static class Sprite extends BufferedImageProvider { int spriteId,index; }
- @lombok.EqualsAndHashCode(callSuper=false) @Value public static class Item extends BufferedImageProvider { int itemId; }
- @lombok.EqualsAndHashCode(callSuper=false) @Value public static class File extends BufferedImageProvider { String filename; }
- @lombok.EqualsAndHashCode(callSuper=false) @Value public static class CurrentItem extends BufferedImageProvider {}
+public abstract class BufferedImageProvider
+{
+	@lombok.EqualsAndHashCode(callSuper = false)
+	@Value
+	public static class Sprite extends BufferedImageProvider
+	{
+		int spriteId, index;
+	}
+
+	@lombok.EqualsAndHashCode(callSuper = false)
+	@Value
+	public static class Item extends BufferedImageProvider
+	{
+		int itemId;
+	}
+
+	@lombok.EqualsAndHashCode(callSuper = false)
+	@Value
+	public static class File extends BufferedImageProvider
+	{
+		String filename;
+	}
+
+	@lombok.EqualsAndHashCode(callSuper = false)
+	@Value
+	public static class CurrentItem extends BufferedImageProvider
+	{
+	}
 }

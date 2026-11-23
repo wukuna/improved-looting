@@ -1,7 +1,5 @@
 # Improved Looting
 
-> This guide describes [Plugin Hub PR #20744](https://github.com/runelite/plugin-hub/pull/20744). Interface Layout anchor support requires its corresponding update.
-
 Make ground loot easier to scan with compact cards or classic labels, seven editable value tiers, beams and custom sounds. Choose **Grand Exchange or High Alchemy** values and give special drops their own alerts.
 
 **Beta:** display and rule tools are still being refined.
@@ -11,6 +9,10 @@ Make ground loot easier to scan with compact cards or classic labels, seven edit
 Example Cards styling with custom tier colors and beams. Values and appearance reflect the setup used for this capture.
 
 To hide the sidebar icon while keeping the plugin running, enable **Hide side panel** in RuneLite’s regular plugin settings. Turn it off there to restore the panel.
+
+## Side panel
+
+Use **Labels, Tiers, Sounds, Rules and Tools** for focused controls. **Labels → Label details → Price source** selects **Grand Exchange** or **High Alchemy**, beside **Prices**. The source applies to displayed values, built-in tiers, value limits and ordering. Tier editing is under **Tiers**, sound and notification switches under **Sounds**, and menu integration under **Rules**. Native cards follow RuneLite's overlay background unless a custom background is selected.
 
 ## What you can do
 
@@ -25,8 +27,8 @@ To hide the sidebar icon while keeping the plugin running, enable **Hide side pa
 ## Getting started
 
 1. Install **Improved Looting** from RuneLite’s Plugin Hub and open the coin-stack side panel.
-2. In **Loot**, enable **Show ground labels** and choose **CARDS** or **LABELS**.
-3. Open **Loot → Drop tiers & sounds → Price source** and choose **Grand Exchange** or **High Alchemy**.
+2. In **Labels**, enable **Show ground labels** and choose **CARDS** or **LABELS**.
+3. Open **Labels → Label details → Price source** and choose **Grand Exchange** or **High Alchemy**.
 4. Open **Edit tiers and sounds**, adjust the tiers and click **Save tiers**.
 5. For price-tier audio, enable **Tier animations and sounds** and **Drop sounds**, then set volume and cooldown. Beams also need **Loot beams** and the tier’s Beam checkbox.
 

@@ -10,57 +10,60 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 
 @Setter
-public class TextComponent implements RenderableEntity {
-    private String text;
-    private Color color = Color.WHITE;
-    private java.awt.Paint foregroundPaint;
-    private Color accentColor = Color.BLACK;
-    private TextAccent textAccent = TextAccent.SHADOW;
-    private Point position;
+public class TextComponent implements RenderableEntity
+{
+	private String text;
+	private Color color = Color.WHITE;
+	private java.awt.Paint foregroundPaint;
+	private Color accentColor = Color.BLACK;
+	private TextAccent textAccent = TextAccent.SHADOW;
+	private Point position;
 
-    @Override
-    public Dimension render(Graphics2D g) {
-        var origColor = g.getPaint();
+	@Override
+	public Dimension render(Graphics2D g)
+	{
+		var origColor = g.getPaint();
 
-        g.setColor(accentColor);
+		g.setColor(accentColor);
 
-        switch (textAccent) {
-            case SHADOW:
-                g.drawString(text, position.x + 1, position.y + 1);
-                break;
-            case OUTLINE:
-                g.drawString(text, position.x + 1, position.y);
-                g.drawString(text, position.x, position.y + 1);
-                g.drawString(text, position.x - 1, position.y);
-                g.drawString(text, position.x, position.y - 1);
-                break;
-            case SHADOW_BOLD:
-                g.drawString(text, position.x + 1, position.y);
-                g.drawString(text, position.x - 1, position.y);
+		switch (textAccent)
+		{
+			case SHADOW:
+				g.drawString(text, position.x + 1, position.y + 1);
+				break;
+			case OUTLINE:
+				g.drawString(text, position.x + 1, position.y);
+				g.drawString(text, position.x, position.y + 1);
+				g.drawString(text, position.x - 1, position.y);
+				g.drawString(text, position.x, position.y - 1);
+				break;
+			case SHADOW_BOLD:
+				g.drawString(text, position.x + 1, position.y);
+				g.drawString(text, position.x - 1, position.y);
 
-                g.drawString(text, position.x, position.y + 1);
-                g.drawString(text, position.x, position.y - 1);
+				g.drawString(text, position.x, position.y + 1);
+				g.drawString(text, position.x, position.y - 1);
 
-                g.drawString(text, position.x + 1, position.y + 1);
-                g.drawString(text, position.x - 1, position.y - 1);
+				g.drawString(text, position.x + 1, position.y + 1);
+				g.drawString(text, position.x - 1, position.y - 1);
 
-                g.drawString(text, position.x + 1, position.y - 1);
-                g.drawString(text, position.x - 1, position.y + 1);
+				g.drawString(text, position.x + 1, position.y - 1);
+				g.drawString(text, position.x - 1, position.y + 1);
 
-                g.drawString(text, position.x + 2, position.y);
-                g.drawString(text, position.x, position.y + 2);
+				g.drawString(text, position.x + 2, position.y);
+				g.drawString(text, position.x, position.y + 2);
 
-                g.drawString(text, position.x + 2, position.y + 1);
-                g.drawString(text, position.x + 1, position.y + 2);
-                break;
-            default:
-                break;
-        }
+				g.drawString(text, position.x + 2, position.y + 1);
+				g.drawString(text, position.x + 1, position.y + 2);
+				break;
+			default:
+				break;
+		}
 
-        g.setPaint(foregroundPaint == null ? color : foregroundPaint);
-        g.drawString(text, position.x, position.y);
+		g.setPaint(foregroundPaint == null ? color : foregroundPaint);
+		g.drawString(text, position.x, position.y);
 
-        g.setPaint(origColor);
-        return null;
-    }
+		g.setPaint(origColor);
+		return null;
+	}
 }
