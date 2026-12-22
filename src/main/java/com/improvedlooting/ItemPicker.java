@@ -154,15 +154,22 @@ final class ItemPicker extends JPanel
 		ItemSearch.Choice choice = results.getSelectedValue();
 		if (choice == null)
 			return;
+		select(choice);
+		query.requestFocusInWindow();
+	}
+
+	void select(ItemSearch.Choice choice)
+	{
 		choosing = true;
-		query.setText(choice.name);
+		query.setText(choice == null ? "" : choice.name);
 		choosing = false;
+		if (choice != results.getSelectedValue() || choice == null)
+			model.clear();
 		selected = choice;
 		revision++;
 		debounce.stop();
-		hint.setText("Selected: " + choice.name);
+		hint.setText(choice == null ? "Type at least 2 letters to search items" : "Selected: " + choice.name);
 		onSelect.accept(choice);
-		query.requestFocusInWindow();
 	}
 
 	void value(String name)

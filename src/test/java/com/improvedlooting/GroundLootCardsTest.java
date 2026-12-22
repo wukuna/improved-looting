@@ -1,13 +1,20 @@
 package com.improvedlooting;
 
+import com.improvedlooting.rs2f.model.ItemFacts;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import net.runelite.api.WorldView;
 import net.runelite.api.coords.LocalPoint;
+import net.runelite.api.events.ItemDespawned;
+import net.runelite.api.events.ItemQuantityChanged;
+import net.runelite.api.events.ItemSpawned;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.client.callback.ClientThread;
+import net.runelite.client.game.ItemManager;
 import net.runelite.client.util.AsyncBufferedImage;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,6 +22,116 @@ import static org.mockito.Mockito.*;
 
 public class GroundLootCardsTest
 {
+	@Test
+	public void overflowSharesTheLastRowAndHoveringItExpandsThePile()
+	{
+		LootRuntimeTest.Fixture f = new LootRuntimeTest.Fixture("rule(true){}");
+		GroundLootCards cards = cards(f, 3);
+		when(cards.config.cardRows()).thenReturn(2);
+		when(cards.config.labelSpacing()).thenReturn(1);
+		when(cards.config.cardWidth()).thenReturn(200);
+		for (ImprovedLootingConfig.CardTheme theme : ImprovedLootingConfig.CardTheme.values())
+		{
+			when(cards.config.cardTheme()).thenReturn(theme);
+			for (ImprovedLootingConfig.LabelAlignment alignment : ImprovedLootingConfig.LabelAlignment.values())
+			{
+				when(cards.config.labelAlignment()).thenReturn(alignment);
+				BufferedImage collapsed = render(cards);
+				Rectangle pile = bounds(collapsed);
+				int leader = alignment == ImprovedLootingConfig.LabelAlignment.CENTER ? 0 : 1;
+				assertEquals(53 + leader, pile.height);
+				assertEquals(200, span(collapsed, pile.y + 13));
+				assertTrue(span(collapsed, pile.y + 40) > 200);
+				when(cards.client.getMouseCanvasPosition())
+						.thenReturn(new net.runelite.api.Point(pile.x + pile.width - 8, pile.y + 40));
+				assertEquals(pile.y - 27, top(render(cards)));
+				assertEquals(pile.y - 27, top(render(cards)));
+				when(cards.client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(-1, -1));
+				assertEquals(pile, bounds(render(cards)));
+			}
+		}
+	}
+
+	@Test
+	public void narrowPileKeepsTheCountVisibleAndOnlyExpandsAsFarAsItFits()
+	{
+		LootRuntimeTest.Fixture f = new LootRuntimeTest.Fixture("rule(true){}");
+		GroundLootCards cards = cards(f, 12);
+		when(cards.client.getViewportWidth()).thenReturn(200);
+		when(cards.client.getViewportHeight()).thenReturn(88);
+		when(cards.config.cardRows()).thenReturn(2);
+		when(cards.config.cardWidth()).thenReturn(260);
+		when(cards.config.labelSpacing()).thenReturn(2);
+		BufferedImage collapsed = render(cards);
+		Rectangle box = bounds(collapsed);
+		assertEquals(3, box.x);
+		assertEquals(194, box.width);
+		assertTrue(span(collapsed, box.y + 13) < span(collapsed, box.y + 41));
+		when(cards.client.getMouseCanvasPosition()).thenReturn(new net.runelite.api.Point(185, box.y + 41));
+		BufferedImage expanded = render(cards);
+		assertEquals(3, top(expanded));
+		assertTrue(span(expanded, 16) < span(expanded, 72));
+		assertEquals(194, bounds(expanded).width);
+	}
+
+	@Test
+	public void currentItemFollowsStackChangesButAssignedArtworkStaysFixed()
+	{
+		LootRuntimeTest.Fixture f = new LootRuntimeTest.Fixture("rule(true){icon=CurrentItem();}");
+		GroundLootCards cards = cards(f, 0);
+		f.loot.icons.items = mock(ItemManager.class);
+		int id = ItemID.BRONZE_ARROW;
+		AsyncBufferedImage single = new AsyncBufferedImage(cards.thread, 20, 20, BufferedImage.TYPE_INT_ARGB);
+		AsyncBufferedImage stack = new AsyncBufferedImage(cards.thread, 20, 20, BufferedImage.TYPE_INT_ARGB);
+		when(f.loot.icons.items.getImage(id, 1, false)).thenReturn(single);
+		when(f.loot.icons.items.getImage(id, 5, false)).thenReturn(stack);
+		var arrows = f.item(id, 1, 300);
+		f.loot.onItemSpawned(new ItemSpawned(f.tile, arrows));
+		f.tick(101);
+		GroundLoot.Entry entry = f.loot.entries().iterator().next();
+		assertSame(single, f.loot.labelImage(entry, false));
+		when(arrows.getQuantity()).thenReturn(5);
+		f.facts.put(arrows, ItemFacts.builder().id(id).name("Bronze arrow").quantity(5).build());
+		f.loot.onItemQuantityChanged(new ItemQuantityChanged(arrows, f.tile, 1, 5));
+		f.tick(102);
+		assertSame(stack, f.loot.labelImage(entry, false));
+		ItemIcons.Assignment custom = new ItemIcons.Assignment();
+		custom.kind = ItemIcons.Kind.STAR;
+		BufferedImage star = sprite();
+		when(f.loot.icons.find(id)).thenReturn(custom);
+		when(f.loot.icons.image(custom, id)).thenReturn(star);
+		when(arrows.getQuantity()).thenReturn(6);
+		f.facts.put(arrows, ItemFacts.builder().id(id).name("Bronze arrow").quantity(6).build());
+		f.loot.onItemQuantityChanged(new ItemQuantityChanged(arrows, f.tile, 5, 6));
+		f.tick(103);
+		assertSame(star, f.loot.labelImage(entry, true));
+	}
+
+	@Test
+	public void groupedArrowsUseTheDisplayedTotalWithoutPaintingAnotherQuantity()
+	{
+		LootRuntimeTest.Fixture f = new LootRuntimeTest.Fixture("rule(true){}");
+		GroundLootCards cards = cards(f, 0);
+		f.loot.icons.items = mock(ItemManager.class);
+		when(f.loot.config.groupStacks()).thenReturn(true);
+		int arrows = ItemID.BRONZE_ARROW;
+		var first = f.item(arrows, 1, 300);
+		var second = f.item(arrows, 4, 310);
+		f.loot.onItemSpawned(new ItemSpawned(f.tile, first));
+		f.tick(101);
+		render(cards);
+		verify(f.loot.icons.items).getImage(arrows, 1, false);
+		f.loot.onItemSpawned(new ItemSpawned(f.tile, second));
+		f.tick(102);
+		render(cards);
+		verify(f.loot.icons.items).getImage(arrows, 5, false);
+		f.loot.onItemDespawned(new ItemDespawned(f.tile, second));
+		f.tick(103);
+		render(cards);
+		verify(f.loot.icons.items, times(2)).getImage(arrows, 1, false);
+		verify(f.loot.icons.items, never()).getImage(arrows);
+	}
+
 	@Test
 	public void highlightedNamesAndRailsStayYellowWithSolidAndAnimatedTiers() throws Exception
 	{

@@ -263,6 +263,7 @@ class FilterIcons
 				}
 		long price = item.getId() == 995 ? 1 : item.getId() == 13204 ? 1000 : items.getItemPrice(item.getId());
 		return ItemFacts.builder().id(item.getId()).name(c.getName()).quantity(item.getQuantity())
+				.unnotedId(c.getNote() != -1 ? c.getLinkedNoteId() : item.getId())
 				.ownership(item.getOwnership()).accountType(client.getVarbitValue(VarbitID.IRONMAN)).gePrice(price)
 				.haPrice(c.getNote() != -1 && note != null ? note.getHaPrice() : c.getHaPrice())
 				.stackable(c.isStackable()).noted(c.getNote() != -1)

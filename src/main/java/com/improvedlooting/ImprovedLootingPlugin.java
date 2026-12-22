@@ -116,7 +116,7 @@ public class ImprovedLootingPlugin extends Plugin
 				return;
 			closePanel();
 			panel = new ImprovedLootingPanel(icons, config, loot, migration, thread, preferences, profiles);
-			navigation = NavigationButton.builder().tooltip("Improved Looting").icon(icon()).priority(7).panel(panel)
+			navigation = NavigationButton.builder().tooltip("Improved Looting").icon(icon()).priority(8).panel(panel)
 					.build();
 			if (!config.hideSidePanel())
 				toolbar.addNavigation(navigation);
@@ -251,7 +251,7 @@ public class ImprovedLootingPlugin extends Plugin
 	private void rebuildPanel()
 	{
 		panel = new ImprovedLootingPanel(icons, config, loot, migration, thread, preferences, profiles);
-		navigation = NavigationButton.builder().tooltip("Improved Looting").icon(icon()).priority(7).panel(panel)
+		navigation = NavigationButton.builder().tooltip("Improved Looting").icon(icon()).priority(8).panel(panel)
 				.build();
 		if (!config.hideSidePanel())
 			toolbar.addNavigation(navigation);

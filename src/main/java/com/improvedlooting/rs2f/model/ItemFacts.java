@@ -8,7 +8,7 @@ import net.runelite.api.coords.WorldPoint;
 @Builder
 public class ItemFacts
 {
-	int id, quantity, ownership, accountType;
+	int id, unnotedId, quantity, ownership, accountType;
 	String name;
 	long gePrice;
 	int haPrice;

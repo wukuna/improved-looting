@@ -29,6 +29,8 @@ final class LootPreferences
 	{
 		int version = 1;
 		Map<Integer, ItemRule> items = new LinkedHashMap<>();
+		List<PriceException> priceExceptions = new ArrayList<>();
+		transient Map<Integer, PriceException> pricesById = Collections.emptyMap();
 		Map<String, Action> sources = new LinkedHashMap<>();
 	}
 
@@ -88,6 +90,7 @@ final class LootPreferences
 				if (!validLabel(name, 100) || name.isBlank() || action == null)
 					throw new IllegalArgumentException("Invalid source rule");
 			});
+			data.pricesById = PriceException.index(data.priceExceptions);
 			return data;
 		}
 		catch (com.google.gson.JsonParseException ex)
@@ -162,11 +165,19 @@ final class LootPreferences
 		save(next);
 	}
 
+	synchronized void setPriceExceptions(long expectedRevision, List<PriceException> rules)
+	{
+		if (revision() != expectedRevision)
+			throw new IllegalArgumentException("Loot rules changed. Reopen this window.");
+		Data next = parse(loaded);
+		next.priceExceptions = new ArrayList<>(rules);
+		save(next);
+	}
+
 	private void save(Data next)
 	{
 		String raw = gson.toJson(next);
-		parse(raw);
-		current = next;
+		current = parse(raw);
 		loaded = raw;
 		revision++;
 		configs.setConfiguration(ImprovedLootingConfig.GROUP, KEY, raw);

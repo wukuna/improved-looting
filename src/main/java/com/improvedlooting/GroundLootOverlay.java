@@ -137,7 +137,7 @@ final class GroundLootOverlay extends Overlay
 				if (compact)
 					text = LootCardPainter.quantity(entry.renderQuantity).trim();
 				FontMetrics metrics = g.getFontMetrics();
-				java.awt.image.BufferedImage image = compact ? lootItemImage(entry) : entry.image;
+				java.awt.image.BufferedImage image = loot.labelImage(entry, compact);
 				int maxIcon = LootAlerts.clamp(config.iconSize(), 12, 96);
 				if (image != null && config.iconDespawnFade())
 					image = groundCards.image(entry, maxIcon,
@@ -217,10 +217,5 @@ final class GroundLootOverlay extends Overlay
 			else
 				input.finishFrame();
 		}
-	}
-
-	private java.awt.image.BufferedImage lootItemImage(GroundLoot.Entry entry)
-	{
-		return loot.icons.items.getImage(entry.item.getId());
 	}
 }

@@ -136,6 +136,7 @@ public class HighAlchemyValuesTest
 		assertEquals(600, facts.getHaPrice());
 		assertEquals(1000000, facts.getGePrice());
 		assertEquals(101, facts.getId());
+		assertEquals(100, facts.getUnnotedId());
 	}
 
 	private static void add(LootRuntimeTest.Fixture f, int id, int quantity, long ge, int ha)

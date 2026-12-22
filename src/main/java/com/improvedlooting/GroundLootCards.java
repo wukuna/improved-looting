@@ -52,7 +52,7 @@ final class GroundLootCards
 
 	BufferedImage image(GroundLoot.Entry entry, int size, double fraction)
 	{
-		BufferedImage source = entry.image != null ? entry.image : loot.icons.items.getImage(entry.item.getId());
+		BufferedImage source = loot.labelImage(entry, true);
 		if (source == null)
 			return null;
 		if (source instanceof AsyncBufferedImage && !ready.containsKey(source))
@@ -154,34 +154,53 @@ final class GroundLootCards
 						"", (tile.getItemLayer() == null ? 0 : tile.getItemLayer().getHeight()) + 16);
 				if (anchor == null)
 					continue;
-				int layoutX = anchor.getX() + (config.labelAlignment() == ImprovedLootingConfig.LabelAlignment.LEFT
-						? width / 2
-						: config.labelAlignment() == ImprovedLootingConfig.LabelAlignment.RIGHT ? -width / 2 : 0);
-				int baseCount = limit == 0 ? entries.size() : Math.min(limit, entries.size());
-				int fit = Math.max(1, viewport.height / pitch - 1);
-				baseCount = Math.min(baseCount, fit);
-				int baseHeight = baseCount * pitch - (pitch - height) + (entries.size() > baseCount ? pitch : 0);
-				Rectangle collapsed = LootCardPainter.place(layoutX, anchor.getY(), width, baseHeight, viewport,
-						occupied);
+				int fit = (viewport.height + pitch - height) / pitch;
+				int available = Math.min(entries.size(), Math.min(fit, maximum - drawn));
+				if (available <= 0)
+				{
+					overflow += entries.size();
+					continue;
+				}
+				int baseCount = limit == 0 ? available : Math.min(limit, available);
+				int hidden = entries.size() - baseCount;
+				String suffix = " more";
+				int extra = 0;
+				if (hidden > 0)
+				{
+					FontMetrics metrics = g.getFontMetrics(plain);
+					extra = metrics.stringWidth("+" + hidden + suffix) + 18;
+					if (width + extra > viewport.width)
+					{
+						suffix = "";
+						extra = metrics.stringWidth("+" + hidden) + 18;
+						width = Math.min(width, viewport.width - extra);
+					}
+				}
+				int left = anchor.getX() - (config.labelAlignment() == ImprovedLootingConfig.LabelAlignment.LEFT
+						? 0 : config.labelAlignment() == ImprovedLootingConfig.LabelAlignment.RIGHT ? width : width / 2);
+				int baseHeight = (baseCount - 1) * pitch + height;
+				Rectangle collapsed = LootCardPainter.place(left + (width + extra) / 2, anchor.getY(), width + extra,
+						baseHeight, viewport, occupied);
 				if (collapsed == null)
 				{
 					overflow += entries.size();
 					continue;
 				}
-				boolean hover = collapsed.contains(pointer)
+				boolean hover = (collapsed.contains(pointer)
+						&& (pointer.x < collapsed.x + width || pointer.y >= collapsed.y + baseHeight - height))
 						|| (tile == previous && previousBounds != null && previousBounds.contains(pointer));
-				int count = Math.min(Math.min(hover ? entries.size() : baseCount, fit), Math.max(0, maximum - drawn));
-				if (count == 0)
+				int count = baseCount;
+				Rectangle box = collapsed;
+				if (hover && available > baseCount)
 				{
-					overflow += entries.size();
-					continue;
-				}
-				Rectangle box = LootCardPainter.place(layoutX, anchor.getY(), width,
-						count * pitch - (pitch - height) + (entries.size() > count ? pitch : 0), viewport, occupied);
-				if (box == null)
-				{
-					count = Math.min(baseCount, maximum - drawn);
-					box = collapsed;
+					int expandedWidth = available == entries.size() ? width : width + extra;
+					Rectangle larger = LootCardPainter.place(left + expandedWidth / 2, anchor.getY(), expandedWidth,
+							(available - 1) * pitch + height, viewport, occupied);
+					if (larger != null)
+					{
+						box = larger;
+						count = available;
+					}
 				}
 				occupied.add(box);
 				if (hover)
@@ -195,6 +214,7 @@ final class GroundLootCards
 					g.setColor(new Color(180, 190, 200, 90));
 					g.drawLine(box.x + width / 2, box.y + box.height, anchor.getX(), anchor.getY());
 				}
+				Rectangle column = box.width == width ? box : new Rectangle(box.x, box.y, width, box.height);
 				for (int i = 0; i < count; i++)
 				{
 					GroundLoot.Entry e = entries.get(i);
@@ -207,7 +227,7 @@ final class GroundLootCards
 								Math.max(config.lootCompact() ? 48 : 120, LootCardPainter.width(g.getFontMetrics(),
 										size, config.lootCompact() ? "" : e.facts.getName(), e.renderQuantity,
 										LootDisplayOptions.price(config, e), config.cardShortPrices(), seconds(e))));
-					Rectangle row = rowBounds(box, i * pitch, rowWidth, height, config.labelAlignment());
+					Rectangle row = rowBounds(column, i * pitch, rowWidth, height, config.labelAlignment());
 					Paint rail = LootDisplayOptions.color(config, e, new Color(tier.color));
 					if (LootDisplayOptions.tierEffects(config, e) && setup != null)
 					{
@@ -229,12 +249,15 @@ final class GroundLootCards
 									: 1);
 					if (input != null)
 						input.add(row, e, loot.labelHidden(e));
+					if (i == count - 1 && count < entries.size())
+					{
+						g.setFont(plain);
+						drawCount(g, new Rectangle(row.x + row.width + 2, row.y, extra - 2, height),
+								"+" + (entries.size() - count) + suffix);
+					}
 				}
 				g.setFont(plain);
 				drawn += count;
-				if (entries.size() > count)
-					footer(g, new Rectangle(box.x, box.y + count * pitch, width, height), "+ "
-							+ (entries.size() - count) + " more" + (hover ? " · Nearby loot" : " · hover to expand"));
 			}
 			if (overflow > 0)
 			{
@@ -243,7 +266,7 @@ final class GroundLootCards
 				Rectangle summary = LootCardPainter.place(viewport.x + summaryWidth / 2 + 4, viewport.y + height + 4,
 						summaryWidth, height, viewport, occupied);
 				if (summary != null)
-					footer(g, summary, text);
+					drawCount(g, summary, text);
 			}
 		}
 		finally
@@ -266,10 +289,10 @@ final class GroundLootCards
 		return LootDisplayOptions.seconds(config, entry, client.getTickCount());
 	}
 
-	private void footer(Graphics2D g, Rectangle box, String text)
+	private void drawCount(Graphics2D g, Rectangle box, String text)
 	{
 		LootCardPainter.surface(g, box, config.cardBackground(), config.cardBorder(), config.cardOpacity(),
-				config.cardTheme(), config.cardBackgroundColor());
+				config.cardTheme(), LootCardPainter.background(config, runeLiteConfig));
 		g.setColor(LootCardPainter.VALUE);
 		text = LootCardPainter.fit(text, g.getFontMetrics(), box.width - 16);
 		int x = box.x + (box.width - g.getFontMetrics().stringWidth(text)) / 2,

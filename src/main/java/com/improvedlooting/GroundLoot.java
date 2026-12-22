@@ -63,7 +63,7 @@ final class GroundLoot
 		Color beamColor;
 		long key, renderQuantity;
 		int renderDespawn, renderSpawnTick;
-		boolean grouped;
+		boolean grouped, currentItemIcon;
 		int spawnTick, quantity, ownership, distance;
 		boolean pendingDrop, warningArmed, warned;
 		String source;
@@ -213,6 +213,9 @@ final class GroundLoot
 						+ LootMenuChoice.of(preferences == null ? null : preferences.hideMenu(e.item.getId()))
 						+ "\nRule menu choice: " + LootMenuChoice.of(e.display.getHideMenu())
 						+ "\nOrdinary menu actions: " + (menuHidden(e) ? "hidden (Alt reveals)" : "kept")
+						+ "\nPrice exception: " + Objects.toString(priceException(
+								preferences == null ? null : preferences.snapshot(), e), "None")
+						+ "\nDisplayed quantity: " + e.renderQuantity
 						+ "\nMinimum label value: " + config.minimumLabelValue() + " gp\nBeam on this tile: "
 						+ beamTiles.contains(e.tile) + (icons.find(e.item.getId()) == null ? ""
 								: "\nManual icon override: " + icons.find(e.item.getId()));
@@ -253,16 +256,38 @@ final class GroundLoot
 
 	boolean labelHidden(Entry e)
 	{
-		Boolean manual = preferences == null ? null : preferences.labelHidden(e.item.getId());
-		return LootDisplayOptions.ownershipHidden(config, e) || LootDisplayOptions.hidden(e.display.isHideOverlay(),
-				manual, LootValues.value(config, e.facts, e.renderQuantity), LootDisplayOptions.minimum(config, e));
+		return hidden(e, e.display.isHideOverlay());
 	}
 
 	boolean locallyHidden(Entry e)
 	{
-		Boolean manual = preferences == null ? null : preferences.labelHidden(e.item.getId());
-		return LootDisplayOptions.ownershipHidden(config, e) || LootDisplayOptions.hidden(false, manual,
-				LootValues.value(config, e.facts, e.renderQuantity), LootDisplayOptions.minimum(config, e));
+		return hidden(e, false);
+	}
+
+	private boolean hidden(Entry e, boolean ruleHidden)
+	{
+		if (LootDisplayOptions.ownershipHidden(config, e))
+			return true;
+		LootPreferences.Data settings = preferences == null ? null : preferences.snapshot();
+		LootPreferences.ItemRule item = settings == null ? null : settings.items.get(e.item.getId());
+		Boolean manual = item == null ? null : item.labelHidden;
+		PriceException rule = priceException(settings, e);
+		int minimum = LootDisplayOptions.minimum(config, e);
+		if (rule != null)
+		{
+			ruleHidden |= rule.hide(e.renderQuantity);
+			if (rule.show(e.renderQuantity))
+				minimum = 0;
+		}
+		return LootDisplayOptions.hidden(ruleHidden, manual, LootValues.value(config, e.facts, e.renderQuantity), minimum);
+	}
+
+	private static PriceException priceException(LootPreferences.Data settings, Entry e)
+	{
+		if (settings == null || settings.pricesById.isEmpty())
+			return null;
+		int id = e.facts.getUnnotedId();
+		return settings.pricesById.get(id > 0 ? id : e.item.getId());
 	}
 
 	double renderTick()
@@ -538,7 +563,24 @@ final class GroundLoot
 	private BufferedImage itemImage(Entry e)
 	{
 		ItemIcons.Assignment manual = icons.find(e.item.getId());
-		return manual == null ? image(e.display.getIcon(), e.item.getId()) : icons.image(manual, e.item.getId());
+		BufferedImageProvider icon = e.display.getIcon();
+		e.currentItemIcon = manual == null ? icon instanceof BufferedImageProvider.CurrentItem
+				: manual.kind == ItemIcons.Kind.CURRENT_ITEM;
+		if (e.currentItemIcon)
+			return stackImage(e.item.getId(), e.quantity);
+		return manual == null ? image(icon) : icons.image(manual, e.item.getId());
+	}
+
+	BufferedImage labelImage(Entry e, boolean showDefault)
+	{
+		if ((showDefault && e.image == null) || (e.currentItemIcon && e.renderQuantity != e.quantity))
+			return stackImage(e.item.getId(), e.renderQuantity);
+		return e.image;
+	}
+
+	private BufferedImage stackImage(int id, long quantity)
+	{
+		return icons.items.getImage(id, (int) Math.max(1, Math.min(Integer.MAX_VALUE, quantity)), false);
 	}
 
 	private void group(List<Entry> pile)
@@ -624,14 +666,12 @@ final class GroundLoot
 		rows = Collections.unmodifiableList(next);
 	}
 
-	private BufferedImage image(BufferedImageProvider icon, int itemId)
+	private BufferedImage image(BufferedImageProvider icon)
 	{
 		if (icon == null)
 			return null;
 		if (icon instanceof BufferedImageProvider.File)
 			return prepared.images.get(((BufferedImageProvider.File) icon).getFilename());
-		if (icon instanceof BufferedImageProvider.CurrentItem)
-			return icons.items.getImage(itemId);
 		if (icon instanceof BufferedImageProvider.Item)
 		{
 			int id = ((BufferedImageProvider.Item) icon).getItemId();

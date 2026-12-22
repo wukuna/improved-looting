@@ -14,6 +14,20 @@ To hide the sidebar icon while keeping the plugin running, enable **Hide side pa
 
 Use **Labels, Tiers, Sounds, Rules and Tools** for focused controls. **Labels → Label details → Price source** selects **Grand Exchange** or **High Alchemy**, beside **Prices**. The source applies to displayed values, built-in tiers, value limits and ordering. Tier editing is under **Tiers**, sound and notification switches under **Sounds**, and menu integration under **Rules**. Native cards follow RuneLite's overlay background unless a custom background is selected.
 
+## Price exceptions
+
+Under **Labels → Visibility and menus**, set **Minimum value to appear (gp)**, then open **Price exceptions**. Pick an item from the search results or choose all runes, bones or demonic ashes. For bones and ashes, the minimum tier includes drops in the same group with equal or greater base Prayer XP.
+
+- **Hide up to** hides that quantity or less, even above your GP minimum.
+- **Show at least** lets that quantity or more bypass the GP minimum.
+- Leave either box blank to skip that condition. Other quantities follow your normal price filter.
+
+For example, set Chaos rune to **Hide up to 3** and **Show at least 4**. To show Big bones and better at any price, select **Bones → Big bones or better** and set **Show at least** to **1**. Save each rule. Select a saved rule to edit or remove it.
+
+Quantities use the displayed stack, including grouped items on the same tile. Exact items take priority over groups, and higher tiers take priority over broader ones. Ownership and Alt-click choices still apply. Price exceptions do not unhide items hidden by a filter script or change alert thresholds.
+
+When a tile has more items than the display limit, the last visible label includes a count of the remaining items. Stack icons update as the quantity changes.
+
 ## What you can do
 
 - **Choose Cards or Labels**, Native or OSRS card styling, item pictures, text, colors and optional backgrounds.

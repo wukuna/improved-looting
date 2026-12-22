@@ -18,6 +18,7 @@ final class ImprovedLootingPanel extends PluginPanel
 	private ItemIconEditor assets;
 	private PriceTierEditor tierEditor;
 	private LootBrowser browser;
+	private PriceExceptionEditor priceExceptions;
 	private LootProfilesEditor presets;
 	private boolean syncing, closed;
 	final JTabbedPane page = new JTabbedPane();
@@ -104,6 +105,12 @@ final class ImprovedLootingPanel extends PluginPanel
 		hint(number(visibility, "Minimum value to appear (gp)", "minimumLabelValue", config::minimumLabelValue, 0,
 				Integer.MAX_VALUE),
 				"Minimum value for the visible stack using your selected Price source. 0 shows all values; manually shown items bypass the minimum.");
+		hint(button(visibility, "Price exceptions…", () ->
+		{
+			if (priceExceptions == null || !priceExceptions.isOpen())
+				priceExceptions = new PriceExceptionEditor(icons.search, preferences);
+			priceExceptions.open(this);
+		}), "Show low-value stacks or hide small drops by item, rune, bone or ash type.");
 		hint(toggle(visibility, "Keep untradeables visible", "keepUntradeablesVisible",
 				config::keepUntradeablesVisible),
 				"Untradeable items bypass the minimum value, including items with no GE price. Your ownership filter and explicit hide rules still apply.");
@@ -493,6 +500,8 @@ final class ImprovedLootingPanel extends PluginPanel
 		timer.stop();
 		if (browser != null)
 			browser.close();
+		if (priceExceptions != null)
+			priceExceptions.close();
 		if (presets != null)
 			presets.close();
 		if (editor != null)

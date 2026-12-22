@@ -18,12 +18,13 @@ import net.runelite.client.events.ProfileChanged;
 @Singleton
 final class ReleaseNotesNotice
 {
-	static final String RELEASE = "2026-11-23-sidebar-and-previews";
+	static final String RELEASE = "2026-12-21-price-exceptions";
 	static final String SEEN_KEY = "releaseNotesShown";
 	private static final String[] UPDATES = {
-			"Find controls under Labels, Tiers, Sounds, Rules and Tools.",
-			"Choose High Alchemy or GE beside Prices under Labels > Label details.",
-			"Native cards can follow RuneLite overlay backgrounds; custom colors and rules are preserved." };
+			"Open Labels > Visibility and menus > Price exceptions for item and quantity rules.",
+			"Choose High Alchemy or GE beside Prices to set the value used by your filters.",
+			"Stack icons update with quantity. Extra items are counted on the last visible label."
+	};
 
 	@Inject
 	private Client client;
