@@ -24,7 +24,7 @@ Under **Labels → Visibility and menus**, set **Minimum value to appear (gp)**,
 
 For example, set Chaos rune to **Hide up to 3** and **Show at least 4**. To show Big bones and better at any price, select **Bones → Big bones or better** and set **Show at least** to **1**. Save each rule. Select a saved rule to edit or remove it.
 
-Quantities use the displayed stack, including grouped items on the same tile. Exact items take priority over groups, and higher tiers take priority over broader ones. Ownership and Alt-click choices still apply. Price exceptions do not unhide items hidden by a filter script or change alert thresholds.
+Quantities use the displayed stack, including grouped items on the same tile. Exact items take priority over groups, and higher tiers take priority over broader ones. With **Only show owned drops** on, **Show at least** also keeps the label and Take for matching unowned items, such as a Snape grass spawn. Drops marked as another player’s stay hidden and do not count toward that stack. Manual hides, filter script hides, beams and alerts keep their existing rules.
 
 When a tile has more items than the display limit, the last visible label includes a count of the remaining items. Stack icons update as the quantity changes.
 

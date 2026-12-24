@@ -101,7 +101,7 @@ final class ImprovedLootingPanel extends PluginPanel
 				"Drain the left color strip from top to bottom. Cards only; independent of the picture fade and text timer.");
 		JPanel visibility = disclosure(display, "Visibility and menus…");
 		hint(toggle(visibility, "Only show owned drops", "onlyShowOwnedDrops", config::onlyShowOwnedDrops),
-				"Show your drops and shared Group Ironman loot, using the game's ownership flag. Public/unowned and other-player drops are hidden, including beams and alerts. Hold Alt to reveal hidden labels temporarily.");
+				"Show your drops and shared Group Ironman loot. Matching Show at least rules also keep labels and Take for unowned items. Beams and alerts stay owned only.");
 		hint(number(visibility, "Minimum value to appear (gp)", "minimumLabelValue", config::minimumLabelValue, 0,
 				Integer.MAX_VALUE),
 				"Minimum value for the visible stack using your selected Price source. 0 shows all values; manually shown items bypass the minimum.");

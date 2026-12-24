@@ -99,7 +99,9 @@ Showing an item again restores its existing appearance; it does not add a highli
 
 **Keep untradeables visible** starts enabled and exempts untradeable items from the minimum, including drops with no GE value. **Untradeable color**, beside it under Visibility and menus, defaults to red and can be changed with the picker. It colors the name and card accent in either theme and in Labels mode; existing non-white rule colors take priority. Price-tier animations do not replace the untradeable color. Explicit hide rules and Alt-click hiding still work.
 
-**Only show owned drops** starts off. Enable it under Loot > Visibility and menus to show your drops and shared Group Ironman loot, based on RuneLite's ownership flags. Public/unowned and other-player drops are hidden, including their beams, notification cards, sounds and despawn warnings. Alt can temporarily reveal hidden ground labels; it does not reveal beams or trigger alerts. An explicit Show override does not bypass this ownership filter. Grouped quantities exclude drops hidden by ownership. All three settings are included in full backups and presets.
+**Only show owned drops** is off by default. Enable it under **Labels → Visibility and menus** to show your drops and shared Group Ironman loot. To make an exception for an unowned spawn, open **Price exceptions**, choose an item or group, set **Show at least** and save. For example, **Snape grass → Show at least 1** keeps the label and Take available without Alt, even below the GP minimum. Manual hides and filter script hides still apply.
+
+Items flagged as another player’s stay hidden and do not count toward an unowned stack. Beams, notification cards, sounds and despawn warnings stay limited to your drops and shared group loot. Holding Alt temporarily reveals hidden labels. A manual Show override alone does not bypass ownership.
 
 ## Additional display controls
 

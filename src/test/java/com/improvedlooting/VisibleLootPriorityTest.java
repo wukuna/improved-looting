@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import net.runelite.api.*;
 import net.runelite.api.events.*;
+import net.runelite.api.gameval.ItemID;
 import net.runelite.client.events.PluginMessage;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -57,6 +58,42 @@ public class VisibleLootPriorityTest
 			return null;
 		}).when(menu).setMenuEntries(any());
 		return current;
+	}
+
+	@Test
+	public void unownedSnapeGrassKeepsNativeTakeWithoutAltWhenExplicitlyRequested()
+	{
+		LootRuntimeTest.Fixture f = fixture("rule(true){}");
+		when(f.loot.config.onlyShowOwnedDrops()).thenReturn(true);
+		when(f.loot.config.hideHiddenMenuItems()).thenReturn(true);
+		when(f.loot.config.minimumLabelValue()).thenReturn(350);
+		f.loot.preferences = LootDisplayOptionsTest.preferences(new HashMap<>());
+		PriceException grass = new PriceException(PriceException.Target.ITEM, ItemID.SNAPE_GRASS, "Snape grass", 0, 1);
+		f.loot.preferences.setPriceExceptions(f.loot.preferences.revision(), List.of(grass));
+		TileItem spawn = add(f, ItemID.SNAPE_GRASS, "Snape grass", 1, 25, true);
+		when(spawn.getOwnership()).thenReturn(TileItem.OWNERSHIP_NONE);
+		TileItem other = add(f, ItemID.BONES, "Bones", 1, 1000, true);
+		when(other.getOwnership()).thenReturn(TileItem.OWNERSHIP_NONE);
+		f.tick(100);
+
+		AtomicReference<MenuEntry[]> current = menu(f, ItemID.SNAPE_GRASS, ItemID.BONES);
+		MenuEntry take = current.get()[0];
+		f.loot.onPostMenuSort(new PostMenuSort());
+		assertArrayEquals(new MenuEntry[] { take }, current.get());
+
+		current = menu(f, ItemID.SNAPE_GRASS, ItemID.BONES);
+		MenuOpened opened = new MenuOpened();
+		opened.setMenuEntries(current.get());
+		take = current.get()[0];
+		f.loot.onMenuOpened(opened);
+		assertArrayEquals(new MenuEntry[] { take }, opened.getMenuEntries());
+		assertArrayEquals(opened.getMenuEntries(), current.get());
+
+		f.loot.preferences.setPriceExceptions(f.loot.preferences.revision(), List.of());
+		f.loot.refreshOverrides();
+		current = menu(f, ItemID.SNAPE_GRASS);
+		f.loot.onPostMenuSort(new PostMenuSort());
+		assertEquals(0, current.get().length);
 	}
 
 	@Test

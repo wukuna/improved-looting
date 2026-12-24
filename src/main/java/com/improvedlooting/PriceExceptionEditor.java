@@ -64,7 +64,7 @@ final class PriceExceptionEditor extends JPanel
 		row(form, "Hide up to", hide);
 		row(form, "Show at least", show);
 		hide.setToolTipText("Hide this many or fewer, even above the GP minimum.");
-		show.setToolTipText("Show this many or more, even below the GP minimum.");
+		show.setToolTipText("Keep the label and Take at this quantity or higher, even for unowned items below the GP minimum.");
 		form.add(new JLabel("Blank uses your GP minimum. Exact items override groups."));
 		JPanel footer = new JPanel(new BorderLayout(0, 5));
 		footer.add(status, BorderLayout.NORTH);

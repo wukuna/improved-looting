@@ -256,7 +256,7 @@ final class GroundLoot
 
 	boolean labelHidden(Entry e)
 	{
-		return hidden(e, e.display.isHideOverlay());
+		return hidden(e, true);
 	}
 
 	boolean locallyHidden(Entry e)
@@ -264,21 +264,19 @@ final class GroundLoot
 		return hidden(e, false);
 	}
 
-	private boolean hidden(Entry e, boolean ruleHidden)
+	private boolean hidden(Entry e, boolean forLabel)
 	{
-		if (LootDisplayOptions.ownershipHidden(config, e))
-			return true;
 		LootPreferences.Data settings = preferences == null ? null : preferences.snapshot();
+		PriceException rule = priceException(settings, e);
+		boolean show = rule != null && rule.show(e.renderQuantity);
+		boolean showUnowned = forLabel && show && e.item.getOwnership() == TileItem.OWNERSHIP_NONE;
+		if (!showUnowned && LootDisplayOptions.ownershipHidden(config, e))
+			return true;
+
 		LootPreferences.ItemRule item = settings == null ? null : settings.items.get(e.item.getId());
 		Boolean manual = item == null ? null : item.labelHidden;
-		PriceException rule = priceException(settings, e);
-		int minimum = LootDisplayOptions.minimum(config, e);
-		if (rule != null)
-		{
-			ruleHidden |= rule.hide(e.renderQuantity);
-			if (rule.show(e.renderQuantity))
-				minimum = 0;
-		}
+		boolean ruleHidden = (forLabel && e.display.isHideOverlay()) || (rule != null && rule.hide(e.renderQuantity));
+		int minimum = show ? 0 : LootDisplayOptions.minimum(config, e);
 		return LootDisplayOptions.hidden(ruleHidden, manual, LootValues.value(config, e.facts, e.renderQuantity), minimum);
 	}
 
@@ -595,8 +593,8 @@ final class GroundLoot
 			e.renderSpawnTick = e.spawnTick;
 			if (!group)
 				continue;
-			List<Object> key = Arrays.asList(e.tile, e.item.getId(), e.display, e.source,
-					LootDisplayOptions.ownershipHidden(config, e));
+			int owner = LootDisplayOptions.ownershipHidden(config, e) ? e.item.getOwnership() : TileItem.OWNERSHIP_SELF;
+			List<Object> key = Arrays.asList(e.tile, e.item.getId(), e.display, e.source, owner);
 			Entry lead = groups.putIfAbsent(key, e);
 			if (lead != null)
 			{

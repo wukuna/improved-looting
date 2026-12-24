@@ -139,6 +139,51 @@ public class PriceExceptionTest
 	}
 
 	@Test
+	public void unownedGroupExceptionKeepsExplicitHidesAndBeamOwnership()
+	{
+		rules(group(Target.BIG, 0, 1));
+		when(f.loot.config.onlyShowOwnedDrops()).thenReturn(true);
+		GroundLoot.Entry e = pile(ItemID.BIG_BONES, 1, 1);
+		when(e.item.getOwnership()).thenReturn(TileItem.OWNERSHIP_NONE);
+		assertFalse(f.loot.labelHidden(e));
+		assertTrue(f.loot.locallyHidden(e));
+		prefs.labelHidden(ItemID.BIG_BONES, true);
+		assertTrue(f.loot.labelHidden(e));
+		prefs.labelHidden(ItemID.BIG_BONES, null);
+		e.display = e.display.toBuilder().hideOverlay(true).build();
+		assertTrue(f.loot.labelHidden(e));
+	}
+
+	@Test
+	public void otherPlayersRunesCannotCountTowardsAnUnownedStack()
+	{
+		rules(group(Target.RUNES, 0, 3));
+		when(f.loot.config.onlyShowOwnedDrops()).thenReturn(true);
+		TileItem two = f.item(ItemID.CHAOSRUNE, 2, 300);
+		TileItem other = f.item(ItemID.CHAOSRUNE, 20, 300);
+		when(two.getOwnership()).thenReturn(TileItem.OWNERSHIP_NONE);
+		when(other.getOwnership()).thenReturn(TileItem.OWNERSHIP_OTHER);
+		f.items.add(two);
+		f.items.add(other);
+		f.tick(100);
+		assertEquals(2, f.loot.entries().stream().filter(e -> !e.grouped).count());
+		assertTrue(f.loot.entries().stream().allMatch(f.loot::labelHidden));
+
+		TileItem one = f.item(ItemID.CHAOSRUNE, 1, 300);
+		when(one.getOwnership()).thenReturn(TileItem.OWNERSHIP_NONE);
+		f.items.add(one);
+		f.loot.onItemSpawned(new ItemSpawned(f.tile, one));
+		f.tick(101);
+		GroundLoot.Entry visible = f.loot.entries().stream().filter(e -> !f.loot.labelHidden(e)).findFirst().get();
+		assertEquals(3, visible.renderQuantity);
+		assertEquals(TileItem.OWNERSHIP_NONE, visible.item.getOwnership());
+		f.items.remove(one);
+		f.loot.onItemDespawned(new ItemDespawned(f.tile, one));
+		f.tick(102);
+		assertTrue(f.loot.entries().stream().allMatch(f.loot::labelHidden));
+	}
+
+	@Test
 	public void groupedStacksCrossTheThresholdAndReturnWhenPickedUp()
 	{
 		rules(chaos(0, 3));
